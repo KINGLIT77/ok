@@ -1,0 +1,58 @@
+# docker-compose.yml
+
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    container_name: clearance-backend
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_NAME=clearance_db
+      - DB_USER=postgres
+      - DB_PASS=password
+    volumes:
+      - ./backend:/usr/src/app
+      - /usr/src/app/node_modules
+    depends_on:
+      - db
+    networks:
+      - clearance-network
+
+  frontend:
+    build: ./frontend
+    container_name: clearance-frontend
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - clearance-network
+
+  db:
+    build: ./database
+    container_name: clearance-db
+    restart: always
+    environment:
+      - POSTGRES_DB=clearance_db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - clearance-network
+
+volumes:
+  pgdata:
+
+networks:
+  clearance-network:
+    driver: bridge
